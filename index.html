@@ -1,0 +1,64 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ômega</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ff6a00"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script src="config.js"></script><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0b0f;color:#f5f5f7;padding-bottom:86px}
+header{padding:22px 18px 10px;display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff8a00,#ff4d00);display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff}
+h1{font-size:22px;margin:0}.sub{color:#a7a7b3;font-size:13px}main{padding:8px 18px;max-width:720px;margin:auto}
+.btn{background:#ff6a00;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}.btn.ghost{background:#1c1c22;color:#fff}.btn.small{padding:7px 12px;font-size:13px}.btn.danger{background:#3a1414;color:#ff8a8a}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;gap:10px}.top h2{margin:0;font-size:19px}
+.timeline{position:relative;margin-left:8px}.row{position:relative;padding:0 0 18px 34px;cursor:pointer}.row:before{content:"";position:absolute;left:7px;top:20px;bottom:-2px;width:2px;background:#2c2c35}.row:last-child:before{display:none}
+.dot{position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;border:2px solid #555;background:#141419;z-index:1}.row.done .dot{background:#ff6a00;border-color:#ff6a00}.row.done:before{background:#ff6a00}.row.failed .dot{background:#e5484d;border-color:#e5484d}.row.current .dot{border-color:#ff6a00;box-shadow:0 0 0 5px rgba(255,106,0,.18)}
+.time{color:#ff8a3d;font-size:12px;font-weight:700}.title{font-size:16px;font-weight:650;margin-top:1px}.body{display:none;color:#d8d8de;white-space:pre-wrap;line-height:1.55;margin-top:8px;font-size:14px}.row.open .body{display:block}.actions{display:none;gap:8px;margin-top:12px;flex-wrap:wrap}.row.open .actions{display:flex}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(16,16,21,.96);border-top:1px solid #26262f;display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom))}nav button{background:none;border:0;color:#a7a7b3;font-weight:700;padding:8px 14px;border-radius:999px}nav button.on{color:#fff;background:#ff6a00}
+input,textarea,select{width:100%;background:#17171e;color:#fff;border:1px solid #2c2c35;border-radius:14px;padding:12px;margin:6px 0 12px;font:inherit}textarea{min-height:180px}label{font-size:13px;color:#a7a7b3}
+.pinwrap{max-width:340px;margin:8vh auto;text-align:center;padding:20px}.pinlogo{width:84px;height:84px;margin:auto;border-radius:24px;background:linear-gradient(135deg,#ff8a00,#ff4d00);display:grid;place-items:center;font-size:54px;font-weight:800;color:#fff}
+.dots{font-size:28px;letter-spacing:10px;margin:18px}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{padding:16px;border-radius:16px;border:0;background:#1c1c22;color:#fff;font-size:20px;font-weight:700}
+.bar{display:flex;gap:8px;align-items:center}.bar select{margin:0}.msg{color:#ffb27a;min-height:20px;font-size:14px}.hidden{display:none}
+</style></head><body>
+<div id="login" class="pinwrap"><div class="pinlogo">Ω</div><h1 style="margin-top:16px">Ômega</h1><p class="sub" id="loginSub">Digita sua senha</p><div class="dots" id="dots">○○○○○○</div><div class="pad" id="pad"></div><p class="msg" id="loginMsg"></p><button class="btn ghost small" id="changeAtLogin">Trocar senha</button></div>
+<div id="app" class="hidden"><header><div class="logo">Ω</div><div><h1>Ômega</h1><div class="sub">Fluxo · Regras · Referências</div></div></header><main id="main"></main>
+<nav><button data-tab="fluxo" class="on">Fluxo</button><button data-tab="regra">Regras</button><button data-tab="referencia">Referências</button></nav></div>
+<script>
+const cfg=window.OMEGA_CONFIG||{};let pin=sessionStorage.getItem('omega_pin')||'',tab='fluxo',items=[],openId=null,refType='Todos',mode='login',firstPin='';
+const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn,args){const r=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify(args)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
+async function load(){items=await rpc('omega_list',{p_pin:pin})||[];render()}
+function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ if(tab==='fluxo'){const list=items.filter(i=>i.category==='fluxo'&&i.active).sort((a,b)=>a.sort_order-b.sort_order);const cur=list.find(i=>i.done_on!==today());
+  $('#main').innerHTML=`<div class="top"><h2>Fluxo de hoje · ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</h2><button class="btn small" onclick="formItem('fluxo')">+ Nova etapa</button></div><div class="timeline">${list.map(i=>row(i,cur)).join('')||'<p class=sub>Nenhuma etapa ainda.</p>'}</div>`}
+ else if(tab==='regra'){const list=items.filter(i=>i.category==='regra'&&i.active);
+  $('#main').innerHTML=`<div class="top"><h2>Regras</h2><button class="btn small" onclick="formItem('regra')">+ Nova regra</button></div><div class="timeline">${list.map(i=>row(i)).join('')}</div>`}
+ else{const types=['Todos','Vídeo','Foto','Áudio','Música','Letra','Site','Perfil','Outro'];const list=items.filter(i=>i.category==='referencia'&&i.active&&(refType==='Todos'||i.ref_type===refType));
+  $('#main').innerHTML=`<div class="top"><h2>Referências</h2></div><div class="bar"><select onchange="refType=this.value;render()">${types.map(t=>`<option ${t===refType?'selected':''}>${t}</option>`).join('')}</select><button class="btn small" onclick="formItem('referencia')">+ Nova</button></div><div class="timeline" style="margin-top:18px">${list.map(i=>row(i)).join('')}</div>`}}
+function row(i,cur){const done=i.done_on===today(),failed=i.failed_on===today();const src=i.source_id?items.find(x=>x.id===i.source_id):null;const title=src?src.title:i.title,body=src?src.body:i.body;
+ return `<div class="row ${done?'done':''} ${failed?'failed':''} ${cur&&cur.id===i.id?'current':''} ${openId===i.id?'open':''}" onclick="openId=openId==='${i.id}'?null:'${i.id}';render()"><span class="dot"></span><div class="time">${esc(i.category==='fluxo'?(i.time_label||''):i.category==='referencia'?(i.ref_type||''):'Regra')}</div><div class="title">${esc(title)}</div><div class="body">${esc(body)}${i.link?`\n\n${esc(i.link)}`:''}</div><div class="actions" onclick="event.stopPropagation()">
+ ${i.category==='fluxo'&&cur&&cur.id===i.id&&!failed?`<button class="btn small" onclick="act('omega_complete',{p_pin:pin,p_id:'${i.id}'})">Finalizei — próxima</button><button class="btn danger small" onclick="failStep('${i.id}')">Falhou</button>`:''}
+ ${failed?`<button class="btn small" onclick="act('omega_retry',{p_pin:pin,p_id:'${i.id}'})">Tentar de novo</button>`:''}
+ <button class="btn ghost small" onclick="formItem('${i.category}','${i.id}')">Editar</button><button class="btn danger small" onclick="delItem('${i.id}')">Excluir</button></div></div>`}
+async function act(fn,args){try{await rpc(fn,args);await load()}catch(e){alert(e.message)}}
+async function failStep(id){const r=prompt('Motivo da falha');if(r!==null)act('omega_fail',{p_pin:pin,p_id:id,p_reason:r})}
+async function delItem(id){if(confirm('Excluir de vez?'))act('omega_delete',{p_pin:pin,p_id:id})}
+function formItem(cat,id){const i=items.find(x=>x.id===id)||{category:cat,title:'',body:'',time_label:'',ref_type:'Vídeo',link:''};const sources=items.filter(x=>x.category!=='fluxo'&&x.active);
+ $('#main').innerHTML=`<div class="top"><h2>${id?'Editar':'Nova'} ${cat==='fluxo'?'etapa':cat}</h2></div>
+ ${cat==='fluxo'&&!id?`<label>Puxar de regra ou referência (sincronizado)</label><select id="f_source"><option value="">Criar do zero</option>${sources.map(s=>`<option value="${s.id}">${esc(s.category)} · ${esc(s.title)}</option>`).join('')}</select>`:''}
+ <label>Título</label><input id="f_title" value="${esc(i.title)}">
+ ${cat==='fluxo'?`<label>Horário</label><input id="f_time" placeholder="07:00" value="${esc(i.time_label||'')}">`:''}
+ ${cat==='referencia'?`<label>Tipo</label><select id="f_type">${['Vídeo','Foto','Áudio','Música','Letra','Site','Perfil','Outro'].map(t=>`<option ${t===i.ref_type?'selected':''}>${t}</option>`).join('')}</select><label>Link</label><input id="f_link" value="${esc(i.link||'')}">`:''}
+ <label>Texto</label><textarea id="f_body">${esc(i.body)}</textarea>
+ <div class="actions" style="display:flex"><button class="btn" onclick="saveItem('${cat}','${id||''}')">Guardar</button><button class="btn ghost" onclick="render()">Voltar</button></div>`}
+async function saveItem(cat,id){const src=document.querySelector('#f_source')?.value||null;const payload={p_pin:pin,p_id:id||null,p_category:cat,p_title:$('#f_title').value,p_body:$('#f_body').value,p_time:document.querySelector('#f_time')?.value||null,p_ref_type:document.querySelector('#f_type')?.value||null,p_link:document.querySelector('#f_link')?.value||null,p_source:src};
+ try{await rpc('omega_save',payload);await load()}catch(e){alert(e.message)}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;openId=null;render()});
+let entered='';const pad=$('#pad');[1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>press(n);pad.appendChild(b)});
+function drawDots(){$('#dots').textContent='●'.repeat(entered.length)+'○'.repeat(6-entered.length)}
+async function press(n){if(n==='')return;if(n==='⌫')entered=entered.slice(0,-1);else if(entered.length<6)entered+=n;drawDots();if(entered.length!==6)return;
+ try{if(mode==='setup'){if(!firstPin){firstPin=entered;entered='';drawDots();$('#loginSub').textContent='Confirma a senha';return}if(firstPin!==entered)throw new Error('Senhas diferentes');await rpc('omega_setup_pin',{p_pin:entered});pin=entered}
+ else if(mode==='change1'){firstPin=entered;entered='';drawDots();mode='change2';$('#loginSub').textContent='Digita a senha nova';return}
+ else if(mode==='change2'){await rpc('omega_change_pin',{p_old:firstPin,p_new:entered});pin=entered}
+ else{await rpc('omega_unlock',{p_pin:entered});pin=entered}
+ sessionStorage.setItem('omega_pin',pin);$('#login').classList.add('hidden');$('#app').classList.remove('hidden');await load()}
+ catch(e){$('#loginMsg').textContent='Não deu. Confere a senha.';entered='';drawDots()}}
+$('#changeAtLogin').onclick=()=>{mode='change1';entered='';drawDots();$('#loginSub').textContent='Digita a senha atual'};
+(async()=>{try{const has=await rpc('omega_has_pin',{});if(!has){mode='setup';$('#loginSub').textContent='Cria sua senha de 6 números';$('#changeAtLogin').classList.add('hidden')}
+ else if(pin){await rpc('omega_unlock',{p_pin:pin});$('#login').classList.add('hidden');$('#app').classList.remove('hidden');await load()}}catch(e){$('#loginMsg').textContent='Banco ainda não ligado.'}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
