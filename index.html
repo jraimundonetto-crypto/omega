@@ -1,64 +1,616 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ômega</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ff6a00"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script src="config.js"></script><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0b0f;color:#f5f5f7;padding-bottom:86px}
-header{padding:22px 18px 10px;display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff8a00,#ff4d00);display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff}
-h1{font-size:22px;margin:0}.sub{color:#a7a7b3;font-size:13px}main{padding:8px 18px;max-width:720px;margin:auto}
-.btn{background:#ff6a00;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}.btn.ghost{background:#1c1c22;color:#fff}.btn.small{padding:7px 12px;font-size:13px}.btn.danger{background:#3a1414;color:#ff8a8a}
-.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px;gap:10px}.top h2{margin:0;font-size:19px}
-.timeline{position:relative;margin-left:8px}.row{position:relative;padding:0 0 18px 34px;cursor:pointer}.row:before{content:"";position:absolute;left:7px;top:20px;bottom:-2px;width:2px;background:#2c2c35}.row:last-child:before{display:none}
-.dot{position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;border:2px solid #555;background:#141419;z-index:1}.row.done .dot{background:#ff6a00;border-color:#ff6a00}.row.done:before{background:#ff6a00}.row.failed .dot{background:#e5484d;border-color:#e5484d}.row.current .dot{border-color:#ff6a00;box-shadow:0 0 0 5px rgba(255,106,0,.18)}
-.time{color:#ff8a3d;font-size:12px;font-weight:700}.title{font-size:16px;font-weight:650;margin-top:1px}.body{display:none;color:#d8d8de;white-space:pre-wrap;line-height:1.55;margin-top:8px;font-size:14px}.row.open .body{display:block}.actions{display:none;gap:8px;margin-top:12px;flex-wrap:wrap}.row.open .actions{display:flex}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(16,16,21,.96);border-top:1px solid #26262f;display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom))}nav button{background:none;border:0;color:#a7a7b3;font-weight:700;padding:8px 14px;border-radius:999px}nav button.on{color:#fff;background:#ff6a00}
-input,textarea,select{width:100%;background:#17171e;color:#fff;border:1px solid #2c2c35;border-radius:14px;padding:12px;margin:6px 0 12px;font:inherit}textarea{min-height:180px}label{font-size:13px;color:#a7a7b3}
-.pinwrap{max-width:340px;margin:8vh auto;text-align:center;padding:20px}.pinlogo{width:84px;height:84px;margin:auto;border-radius:24px;background:linear-gradient(135deg,#ff8a00,#ff4d00);display:grid;place-items:center;font-size:54px;font-weight:800;color:#fff}
-.dots{font-size:28px;letter-spacing:10px;margin:18px}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{padding:16px;border-radius:16px;border:0;background:#1c1c22;color:#fff;font-size:20px;font-weight:700}
-.bar{display:flex;gap:8px;align-items:center}.bar select{margin:0}.msg{color:#ffb27a;min-height:20px;font-size:14px}.hidden{display:none}
-</style></head><body>
-<div id="login" class="pinwrap"><div class="pinlogo">Ω</div><h1 style="margin-top:16px">Ômega</h1><p class="sub" id="loginSub">Digita sua senha</p><div class="dots" id="dots">○○○○○○</div><div class="pad" id="pad"></div><p class="msg" id="loginMsg"></p><button class="btn ghost small" id="changeAtLogin">Trocar senha</button></div>
-<div id="app" class="hidden"><header><div class="logo">Ω</div><div><h1>Ômega</h1><div class="sub">Fluxo · Regras · Referências</div></div></header><main id="main"></main>
-<nav><button data-tab="fluxo" class="on">Fluxo</button><button data-tab="regra">Regras</button><button data-tab="referencia">Referências</button></nav></div>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ômega</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf6f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--bg:#faf6f0;--surface:#fff;--surface2:#f3ece2;--text:#1c1712;--muted:#7d7264;--border:#e9dfd0;--accent:#f45d00;--accent2:#ff8a1e;--amber:#e8930c;--red:#e23b3b;--green:#1d9e62;--grad:linear-gradient(135deg,#ff6b00,#ff8a1e 55%,#ffb347);--shadow:0 10px 30px rgba(120,72,20,.10);--shadow-orange:0 10px 24px rgba(244,93,0,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.font-display{font-family:Sora,Manrope,system-ui,sans-serif}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sheetup{from{transform:translateY(36px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.rise{animation:rise .35s ease both}.shake{animation:shake .4s ease}
+/* login */
+.login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
+.login-col{width:100%;max-width:448px;text-align:center}
+.logo{width:80px;height:80px;margin:0 auto;border-radius:24px;background:var(--grad);display:grid;place-items:center;color:#fff;font-family:Sora,sans-serif;font-size:52px;font-weight:800;line-height:1;box-shadow:var(--shadow-orange)}
+@media(min-width:640px){.logo{width:96px;height:96px;border-radius:28px;font-size:62px}}
+.login h1{font-family:Sora,sans-serif;font-size:28px;line-height:1.12;font-weight:800;margin:22px 0 8px;letter-spacing:-.02em}
+@media(min-width:640px){.login h1{font-size:32px}}
+.login-sub{color:var(--muted);font-size:15px;line-height:1.55;font-weight:600;margin:0 auto;max-width:360px}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:28px 0 24px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #cfc2ae;background:transparent;transition:.15s}
+.pin-dot.full{background:var(--accent);border-color:var(--accent);transform:scale(1.18)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}
+.pad button{height:56px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--text);font-family:Sora,sans-serif;font-size:24px;font-weight:700;box-shadow:0 6px 18px rgba(120,72,20,.08);display:grid;place-items:center}
+.pad button:active{transform:scale(.96);background:#fff4e8}
+.pad .blank{visibility:hidden}
+@media(min-width:640px){.pad button{height:64px}}
+.login-msg{min-height:24px;margin:16px 0 4px;color:var(--red);font-weight:800;font-size:14px}
+.login-msg.ok{color:var(--green)}
+.login-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.badge-lock{background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800}
+.btn-white{background:#fff;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;box-shadow:0 5px 14px rgba(120,72,20,.06)}
+.forgot{color:var(--muted);font-size:13px;font-weight:600;line-height:1.5;margin:16px auto 0;max-width:330px}
+.opening{text-align:center;padding:20px}
+.omega-grad{font-family:Sora,sans-serif;font-weight:800;background:linear-gradient(135deg,#ffb347,#ff6b00 60%,#e04e00);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* app */
+.app{max-width:768px;margin:0 auto;padding:22px 18px 112px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase}
+.page-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px}
+.page-title{font-family:Sora,sans-serif;font-size:28px;line-height:1;font-weight:800;letter-spacing:-.025em;margin:14px 0 8px}
+@media(min-width:640px){.page-title{font-size:36px}}
+.page-sub{color:var(--muted);font-size:14px;font-weight:700;line-height:1.45}
+.page-sub .date{color:var(--accent)}
+.fail-badge{display:inline-flex;align-items:center;gap:5px;background:#fdecec;color:var(--red);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;margin-left:6px}
+.btn{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:var(--shadow-orange)}
+.btn:active{transform:scale(.98)}
+.btn-top{height:42px;padding:0 17px;font-size:14px;white-space:nowrap}
+.btn-small{height:46px;padding:0 16px;font-size:14px;white-space:nowrap}
+.progress{height:6px;background:#eee2d2;border-radius:999px;overflow:hidden;margin:18px 0 12px}
+.progress>div{height:100%;background:var(--grad);border-radius:999px;transition:width .35s ease}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:22px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend .done{background:var(--accent)}.legend .failed{background:var(--red)}.legend .wait{border:2px solid #b9ab96;background:#fff}
+/* timeline */
+.timeline{position:relative}
+.trow{position:relative;padding:0 0 20px 0}
+.trow:before{content:"";position:absolute;left:8px;top:22px;bottom:-1px;width:2px;background:var(--border);border-radius:2px}
+.trow.done-line:before{background:var(--accent)}
+.trow:last-child:before{display:none}
+.tline{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:2px 0;min-width:0}
+.dot{position:relative;z-index:1;flex:0 0 auto;width:14px;height:14px;margin:3px 2px 0;border-radius:50%;border:2px solid #b9ab96;background:var(--bg);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;line-height:1}
+.dot.big{width:18px;height:18px;margin:1px 0 0}
+.dot.done{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px rgba(255,138,30,.16)}
+.dot.failed{background:var(--red);border-color:var(--red);box-shadow:0 0 0 5px rgba(226,59,59,.14)}
+.dot.current{border-color:var(--accent);background:#fff;box-shadow:0 0 0 5px rgba(255,138,30,.16)}
+.dot.current:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tick{position:relative;z-index:1;flex:0 0 auto;width:18px;display:grid;place-items:center;margin-top:9px}
+.tick:before{content:"";width:12px;height:2px;border-radius:2px;background:#c9bba3;transition:.15s}
+.trow.open .tick:before{width:16px;background:var(--accent)}
+.col-label{flex:0 0 58px;color:var(--muted);font-size:12px;font-weight:800;line-height:1.35;padding-top:3px;overflow-wrap:anywhere}
+.col-label.ref{flex-basis:52px}
+.col-label.current{color:var(--accent)}
+.item-title{flex:1;min-width:0;font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere;padding-top:2px}
+.item-title.strong{font-weight:800}
+.item-title.done{color:var(--muted)}
+.item-title.failed{color:var(--red);font-weight:800}
+.pin-mark{color:var(--accent);flex:0 0 auto;display:grid;place-items:center;padding-top:2px}
+.off-badge{flex:0 0 auto;background:var(--surface2);color:var(--muted);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:800;letter-spacing:.06em}
+.trow.off{opacity:.55}
+.card{margin:12px 0 2px 28px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);animation:rise .25s ease both}
+.card.failed{border-color:#f3b8b8}
+.state-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.state-label.orange{color:var(--accent)}.state-label.red{color:var(--red)}
+.sync-badge{display:block;background:#fff1e3;color:#b84a00;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:800;line-height:1.45;margin-bottom:12px}
+.body-text{font-size:15px;font-weight:500;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.body-text.empty{color:var(--muted)}
+.fail-reason{background:#fdecec;color:#a51f1f;border-radius:14px;padding:11px 12px;font-size:14px;font-weight:700;line-height:1.5;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.link-box{display:block;background:#fff1e3;color:#b84a00;border-radius:14px;padding:11px 12px;font-size:14px;font-weight:800;line-height:1.45;margin-bottom:12px;overflow-wrap:anywhere;text-decoration:none}
+.item-foot{color:var(--muted);font-size:12px;font-weight:600;margin-top:14px}
+.actions-main{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.actions-main.single{grid-template-columns:1fr}
+.action-big{height:48px;border-radius:999px;border:0;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.action-orange{background:var(--accent);color:#fff;box-shadow:var(--shadow-orange)}
+.action-red{background:var(--red);color:#fff;box-shadow:0 10px 24px rgba(226,59,59,.24)}
+.action-outline-red{background:#fff;color:var(--red);border:1px solid #f0c7c7}
+.actions-small{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{height:36px;border:0;border-radius:999px;background:var(--surface2);color:var(--text);padding:0 10px;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.chip:disabled{opacity:.38;cursor:default}
+.chip.danger{color:var(--red)}
+.section-label{font-family:Sora,sans-serif;font-size:17px;font-weight:800;margin:28px 0 12px}
+.off-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.off-card .grow{flex:1;min-width:0}.off-card .t{font-size:14px;font-weight:700;overflow-wrap:anywhere}.off-card .s{color:var(--muted);font-size:12px;font-weight:700;margin-top:2px}
+.done-card{background:#fff;border:1px solid var(--border);border-radius:24px;padding:28px 20px;text-align:center;box-shadow:var(--shadow);margin-top:22px}
+.done-card h3{font-family:Sora,sans-serif;color:var(--accent);font-size:21px;margin:0 0 8px}
+.done-card p{color:var(--muted);font-weight:600;line-height:1.55;margin:0 auto 18px;max-width:420px}
+.btn-outline-orange{background:#fff;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:11px 18px;font-weight:800}
+.empty{background:#fff;border:1.5px dashed #dccbb2;border-radius:24px;padding:30px 20px;text-align:center;margin-top:20px}
+.empty .omega-grad{font-size:44px;line-height:1}
+.empty p{color:var(--muted);font-weight:600;line-height:1.55;margin:12px auto 18px;max-width:400px}
+/* search / type bar */
+.toolbar{display:flex;gap:10px;align-items:stretch;margin:18px 0 20px}
+.search{flex:1;min-width:0;height:46px;background:#fff;border:1px solid var(--border);border-radius:999px;display:flex;align-items:center;gap:9px;padding:0 16px;color:var(--muted);box-shadow:0 6px 18px rgba(120,72,20,.05)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-weight:600;font-size:15px}
+.search input::placeholder{color:#a99a86}
+.type-wrap{position:relative;flex:1;min-width:0}
+.type-bar{width:100%;height:46px;background:#fff;border:1px solid var(--border);border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 16px;color:var(--text);box-shadow:0 6px 18px rgba(120,72,20,.05);text-align:left}
+.type-bar .lab{color:var(--muted);font-weight:700;font-size:14px}
+.type-bar .val{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.type-bar .chev{margin-left:auto;color:var(--accent);font-weight:800;transition:.2s}
+.type-bar.open .chev{transform:rotate(180deg)}
+.type-menu{position:absolute;z-index:30;left:0;right:0;top:54px;background:#fff;border:1px solid var(--border);border-radius:20px;box-shadow:0 18px 44px rgba(120,72,20,.16);padding:8px;animation:rise .2s ease both}
+.type-opt{width:100%;border:0;background:transparent;border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700;text-align:left}
+.type-opt .count{margin-left:auto;color:var(--muted);font-size:12px;font-weight:800}
+.type-opt.sel{background:#fff1e3;color:var(--accent);font-weight:800}
+.search-row{margin:-8px 0 20px}
+/* nav */
+nav{position:fixed;z-index:40;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:576px;margin:0 auto;background:rgba(255,255,255,.95);border:1px solid var(--border);border-radius:999px;box-shadow:0 16px 40px rgba(120,72,20,.16);backdrop-filter:blur(14px);display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px}
+nav button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:800;line-height:1}
+nav button .nic{height:20px;display:grid;place-items:center;font-family:Sora,sans-serif;font-size:19px;font-weight:800}
+nav button.on{background:var(--accent);color:#fff;box-shadow:var(--shadow-orange)}
+/* sheet / modal */
+.overlay{position:fixed;z-index:60;inset:0;background:rgba(20,14,8,.48);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:672px;max-height:94dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));animation:sheetup .3s ease both}
+@media(min-width:640px){.overlay{align-items:center;padding:22px}.sheet{border-radius:28px}}
+.sheet-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sheet-top .omega-grad{font-size:34px;line-height:1}
+.sheet-top h2{flex:1;min-width:0;font-family:Sora,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.close-x{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:var(--surface2);color:var(--text);font-size:18px;font-weight:800;display:grid;place-items:center}
+.form-sub{color:var(--muted);font-weight:600;line-height:1.55;font-size:14px;margin:8px 0 16px}
+.field{margin:14px 0}
+.field label{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.field label .count{letter-spacing:0;text-transform:none;font-weight:700}
+.field input,.field textarea,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:13px 14px;color:var(--text);font-size:15px;font-weight:600;outline:0}
+.field textarea{min-height:220px;line-height:1.6;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);background:#fff}
+.segment{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px;margin:14px 0}
+.segment button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:10px 4px;font-size:13px;font-weight:800}
+.segment button.on{background:var(--accent);color:#fff;box-shadow:var(--shadow-orange)}
+.source-list{background:#fff;border:1px solid var(--border);border-radius:18px;max-height:240px;overflow-y:auto;padding:7px;margin-top:10px}
+.source-opt{width:100%;border:0;background:transparent;border-radius:13px;padding:11px 12px;display:flex;gap:9px;align-items:center;text-align:left;color:var(--text);font-weight:700;font-size:14px}
+.source-opt .tp{flex:0 0 52px;color:var(--muted);font-size:12px;font-weight:800}
+.source-opt.sel{background:#fff1e3;color:var(--accent);font-weight:800}
+.preview{background:#fff1e3;border-radius:18px;padding:14px;margin:14px 0}
+.preview .pl{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#b84a00;margin-bottom:7px}
+.preview .pt{font-weight:800;font-size:15px;margin-bottom:6px;overflow-wrap:anywhere}
+.preview .pb{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow-y:auto}
+.notice-beige{background:var(--surface2);border-radius:16px;padding:12px 14px;color:var(--muted);font-size:14px;font-weight:700;line-height:1.5;margin:14px 0}
+.form-error{color:var(--red);font-weight:800;font-size:14px;min-height:20px;margin:8px 0}
+.sheet-actions{display:flex;gap:10px;margin-top:16px}
+.btn-back{background:#fff;border:1px solid var(--border);color:var(--text);border-radius:999px;padding:0 22px;height:52px;font-weight:800}
+.btn-save{flex:1;height:52px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-family:Sora,sans-serif;font-size:16px;font-weight:800;box-shadow:var(--shadow-orange)}
+.btn-save:disabled{opacity:.6}
+.modal-card{background:#fff;width:100%;max-width:440px;border-radius:24px;padding:22px;animation:sheetup .3s ease both}
+@media(max-width:639px){.overlay.center{align-items:flex-end}.modal-card{border-radius:24px 24px 0 0}}
+.modal-card h2{font-family:Sora,sans-serif;font-size:22px;font-weight:800;margin:0 0 8px}
+.modal-card p{color:var(--muted);font-weight:600;line-height:1.55;margin:0 0 18px;overflow-wrap:anywhere}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions button{height:50px;border-radius:999px;font-weight:800}
+.toast{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));max-width:calc(100vw - 36px);background:#1c1712;color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.24);display:flex;gap:8px;align-items:center;animation:rise .25s ease both}
+.toast .ck{color:#ff8a1e;font-weight:800}
+svg{display:block}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="overlay-root"></div>
+<div id="toast-root"></div>
 <script>
-const cfg=window.OMEGA_CONFIG||{};let pin=sessionStorage.getItem('omega_pin')||'',tab='fluxo',items=[],openId=null,refType='Todos',mode='login',firstPin='';
-const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function rpc(fn,args){const r=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify(args)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null}
-async function load(){items=await rpc('omega_list',{p_pin:pin})||[];render()}
+const cfg=window.OMEGA_CONFIG||{};
+let pin=sessionStorage.getItem('omega_pin')||'';
+let tab='fluxo',items=[],openId=null,refType='Todas',typeBarOpen=false;
+let searches={regra:'',referencia:''};
+let mode='login',firstPin='',entered='',loginError='',loginOk='',opening=true,openError=false;
+let form=null,confirmDel=null,failId=null,toastTimer=null,lastActivity=Date.now(),saving=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ICON={
+ lock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><path d="m15 8-4 4 4 4M11 12h9"/></svg>',
+ shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>',
+ mark:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>',
+ search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+ pin:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3l7 7-3 1-4 4v5l-2 1-2-6-5 5-1-1 5-5-6-2 1-2h5l4-4 1-3z"/></svg>',
+ trash:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+ pencil:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4L16.5 4.5z"/></svg>'
+};
+async function rpc(fn,args){
+ const r=await fetch(cfg.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const t=await r.text();let data=null;try{data=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok){const msg=(data&&(data.message||data.details||data.hint))||t||'Não deu agora.';throw new Error(msg)}
+ return data;
+}
+function toast(msg){const r=$('#toast-root');r.innerHTML='<div class="toast"><span class="ck">✓</span><span>'+esc(msg)+'</span></div>';clearTimeout(toastTimer);toastTimer=setTimeout(()=>r.innerHTML='',3200)}
+function patchHint(e){const m=String(e&&e.message||e);return /omega_(set_pinned|set_active|move|undo_flow|reset_flow|unlink)|function .* does not exist|schema cache/i.test(m)?'Falta rodar o patch-visual.sql no banco do Ômega.':m}
 function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}
-function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- if(tab==='fluxo'){const list=items.filter(i=>i.category==='fluxo'&&i.active).sort((a,b)=>a.sort_order-b.sort_order);const cur=list.find(i=>i.done_on!==today());
-  $('#main').innerHTML=`<div class="top"><h2>Fluxo de hoje · ${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</h2><button class="btn small" onclick="formItem('fluxo')">+ Nova etapa</button></div><div class="timeline">${list.map(i=>row(i,cur)).join('')||'<p class=sub>Nenhuma etapa ainda.</p>'}</div>`}
- else if(tab==='regra'){const list=items.filter(i=>i.category==='regra'&&i.active);
-  $('#main').innerHTML=`<div class="top"><h2>Regras</h2><button class="btn small" onclick="formItem('regra')">+ Nova regra</button></div><div class="timeline">${list.map(i=>row(i)).join('')}</div>`}
- else{const types=['Todos','Vídeo','Foto','Áudio','Música','Letra','Site','Perfil','Outro'];const list=items.filter(i=>i.category==='referencia'&&i.active&&(refType==='Todos'||i.ref_type===refType));
-  $('#main').innerHTML=`<div class="top"><h2>Referências</h2></div><div class="bar"><select onchange="refType=this.value;render()">${types.map(t=>`<option ${t===refType?'selected':''}>${t}</option>`).join('')}</select><button class="btn small" onclick="formItem('referencia')">+ Nova</button></div><div class="timeline" style="margin-top:18px">${list.map(i=>row(i)).join('')}</div>`}}
-function row(i,cur){const done=i.done_on===today(),failed=i.failed_on===today();const src=i.source_id?items.find(x=>x.id===i.source_id):null;const title=src?src.title:i.title,body=src?src.body:i.body;
- return `<div class="row ${done?'done':''} ${failed?'failed':''} ${cur&&cur.id===i.id?'current':''} ${openId===i.id?'open':''}" onclick="openId=openId==='${i.id}'?null:'${i.id}';render()"><span class="dot"></span><div class="time">${esc(i.category==='fluxo'?(i.time_label||''):i.category==='referencia'?(i.ref_type||''):'Regra')}</div><div class="title">${esc(title)}</div><div class="body">${esc(body)}${i.link?`\n\n${esc(i.link)}`:''}</div><div class="actions" onclick="event.stopPropagation()">
- ${i.category==='fluxo'&&cur&&cur.id===i.id&&!failed?`<button class="btn small" onclick="act('omega_complete',{p_pin:pin,p_id:'${i.id}'})">Finalizei — próxima</button><button class="btn danger small" onclick="failStep('${i.id}')">Falhou</button>`:''}
- ${failed?`<button class="btn small" onclick="act('omega_retry',{p_pin:pin,p_id:'${i.id}'})">Tentar de novo</button>`:''}
- <button class="btn ghost small" onclick="formItem('${i.category}','${i.id}')">Editar</button><button class="btn danger small" onclick="delItem('${i.id}')">Excluir</button></div></div>`}
-async function act(fn,args){try{await rpc(fn,args);await load()}catch(e){alert(e.message)}}
-async function failStep(id){const r=prompt('Motivo da falha');if(r!==null)act('omega_fail',{p_pin:pin,p_id:id,p_reason:r})}
-async function delItem(id){if(confirm('Excluir de vez?'))act('omega_delete',{p_pin:pin,p_id:id})}
-function formItem(cat,id){const i=items.find(x=>x.id===id)||{category:cat,title:'',body:'',time_label:'',ref_type:'Vídeo',link:''};const sources=items.filter(x=>x.category!=='fluxo'&&x.active);
- $('#main').innerHTML=`<div class="top"><h2>${id?'Editar':'Nova'} ${cat==='fluxo'?'etapa':cat}</h2></div>
- ${cat==='fluxo'&&!id?`<label>Puxar de regra ou referência (sincronizado)</label><select id="f_source"><option value="">Criar do zero</option>${sources.map(s=>`<option value="${s.id}">${esc(s.category)} · ${esc(s.title)}</option>`).join('')}</select>`:''}
- <label>Título</label><input id="f_title" value="${esc(i.title)}">
- ${cat==='fluxo'?`<label>Horário</label><input id="f_time" placeholder="07:00" value="${esc(i.time_label||'')}">`:''}
- ${cat==='referencia'?`<label>Tipo</label><select id="f_type">${['Vídeo','Foto','Áudio','Música','Letra','Site','Perfil','Outro'].map(t=>`<option ${t===i.ref_type?'selected':''}>${t}</option>`).join('')}</select><label>Link</label><input id="f_link" value="${esc(i.link||'')}">`:''}
- <label>Texto</label><textarea id="f_body">${esc(i.body)}</textarea>
- <div class="actions" style="display:flex"><button class="btn" onclick="saveItem('${cat}','${id||''}')">Guardar</button><button class="btn ghost" onclick="render()">Voltar</button></div>`}
-async function saveItem(cat,id){const src=document.querySelector('#f_source')?.value||null;const payload={p_pin:pin,p_id:id||null,p_category:cat,p_title:$('#f_title').value,p_body:$('#f_body').value,p_time:document.querySelector('#f_time')?.value||null,p_ref_type:document.querySelector('#f_type')?.value||null,p_link:document.querySelector('#f_link')?.value||null,p_source:src};
- try{await rpc('omega_save',payload);await load()}catch(e){alert(e.message)}}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;openId=null;render()});
-let entered='';const pad=$('#pad');[1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>press(n);pad.appendChild(b)});
-function drawDots(){$('#dots').textContent='●'.repeat(entered.length)+'○'.repeat(6-entered.length)}
-async function press(n){if(n==='')return;if(n==='⌫')entered=entered.slice(0,-1);else if(entered.length<6)entered+=n;drawDots();if(entered.length!==6)return;
- try{if(mode==='setup'){if(!firstPin){firstPin=entered;entered='';drawDots();$('#loginSub').textContent='Confirma a senha';return}if(firstPin!==entered)throw new Error('Senhas diferentes');await rpc('omega_setup_pin',{p_pin:entered});pin=entered}
- else if(mode==='change1'){firstPin=entered;entered='';drawDots();mode='change2';$('#loginSub').textContent='Digita a senha nova';return}
- else if(mode==='change2'){await rpc('omega_change_pin',{p_old:firstPin,p_new:entered});pin=entered}
- else{await rpc('omega_unlock',{p_pin:entered});pin=entered}
- sessionStorage.setItem('omega_pin',pin);$('#login').classList.add('hidden');$('#app').classList.remove('hidden');await load()}
- catch(e){$('#loginMsg').textContent='Não deu. Confere a senha.';entered='';drawDots()}}
-$('#changeAtLogin').onclick=()=>{mode='change1';entered='';drawDots();$('#loginSub').textContent='Digita a senha atual'};
-(async()=>{try{const has=await rpc('omega_has_pin',{});if(!has){mode='setup';$('#loginSub').textContent='Cria sua senha de 6 números';$('#changeAtLogin').classList.add('hidden')}
- else if(pin){await rpc('omega_unlock',{p_pin:pin});$('#login').classList.add('hidden');$('#app').classList.remove('hidden');await load()}}catch(e){$('#loginMsg').textContent='Banco ainda não ligado.'}})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+function dateShort(){return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'})}
+function srcOf(i){return i&&i.source_id?items.find(x=>x.id===i.source_id):null}
+function disp(i){const s=srcOf(i);return s?{...i,title:s.title,body:s.body,link:i.link||s.link,ref_type:i.ref_type||s.ref_type,source:s}:{...i,source:null}}
+function pages(n){return Math.max(1,Math.ceil(n/2000))}
+function safeLink(u){return /^https?:\/\//i.test(String(u||''))?String(u):''}
+async function load(){items=(await rpc('omega_list',{p_pin:pin})||[]).map(i=>({pinned:false,...i}));renderApp()}
+/* ---------- login ---------- */
+function loginTexts(){
+ if(mode==='setup')return firstPin?['Repete a senha','Digita os mesmos 6 números para confirmar.']:['Cria a senha do Ômega','6 números para abrir. O fluxo do dia, as regras e as referências ficam guardados aqui dentro.'];
+ if(mode==='change1')return['Trocar senha','Digita a senha atual de 6 números.'];
+ if(mode==='change2')return['Senha nova','Digita a senha nova de 6 números.'];
+ if(mode==='change3')return['Repete a senha nova','Digita os mesmos 6 números para confirmar.'];
+ return['Digita sua senha','6 números para abrir. O fluxo do dia, as regras e as referências ficam guardados aqui dentro.'];
+}
+function renderLogin(){
+ const [title,sub]=loginTexts();
+ $('#root').innerHTML=`<div class="login"><div class="login-col rise">
+  <div class="logo">Ω</div><h1>${esc(title)}</h1><p class="login-sub">${esc(sub)}</p>
+  <div class="pin-dots" id="pinDots">${[0,1,2,3,4,5].map(n=>`<span class="pin-dot ${entered.length>n?'full':''}"></span>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'back'].map(n=>n===''?'<span class="blank"></span>':`<button type="button" onclick="press('${n}')" aria-label="${n==='back'?'Apagar':n}">${n==='back'?ICON.back:n}</button>`).join('')}</div>
+  <p class="login-msg ${loginOk?'ok':''}">${esc(loginError||loginOk)}</p>
+  ${mode==='login'?`<div class="login-actions"><span class="badge-lock">🔒 Trancado</span><button class="btn-white" onclick="startChange()">Trocar senha</button></div>
+  <p class="forgot">Esqueceu a senha? Fala com a Muse que ela libera para você criar outra.</p>`:''}
+  ${mode.startsWith('change')?`<div class="login-actions"><button class="btn-white" onclick="cancelChange()">Voltar</button></div>`:''}
+ </div></div>`;
+}
+function renderOpening(){
+ $('#root').innerHTML=`<div class="login"><div class="login-col opening rise">
+  <div class="omega-grad" style="font-size:84px;line-height:1">Ω</div>
+  <h1>${openError?'Não consegui abrir o Ômega agora.':'Abrindo o Ômega…'}</h1>
+  ${openError?'<p class="login-sub">Confere a internet e tenta de novo.</p><div style="margin-top:22px"><button class="btn btn-top" onclick="init()">Tentar de novo</button></div>':''}
+ </div></div>`;
+}
+function startChange(){mode='change1';firstPin='';entered='';loginError='';loginOk='';renderLogin()}
+function cancelChange(){mode='login';firstPin='';entered='';loginError='';renderLogin()}
+async function press(n){
+ loginOk='';
+ if(n==='back'){entered=entered.slice(0,-1);renderLogin();return}
+ if(entered.length>=6)return;
+ entered+=n;renderLogin();
+ if(entered.length!==6)return;
+ const code=entered;
+ try{
+  if(mode==='setup'){
+   if(!firstPin){firstPin=code;entered='';renderLogin();return}
+   if(firstPin!==code)throw new Error('As senhas não são iguais. Tenta de novo.');
+   loginError='Conferindo…';renderLogin();
+   await rpc('omega_setup_pin',{p_pin:code});pin=code;
+  }else if(mode==='change1'){
+   loginError='Conferindo…';renderLogin();
+   await rpc('omega_unlock',{p_pin:code});firstPin=code;entered='';mode='change2';loginError='';renderLogin();return;
+  }else if(mode==='change2'){
+   firstPin=firstPin+'|'+code;entered='';mode='change3';renderLogin();return;
+  }else if(mode==='change3'){
+   const [old,nw]=firstPin.split('|');
+   if(nw!==code)throw new Error('As senhas novas não são iguais. Tenta de novo.');
+   loginError='Conferindo…';renderLogin();
+   await rpc('omega_change_pin',{p_old:old,p_new:code});
+   mode='login';firstPin='';entered='';loginError='';loginOk='Senha trocada. Digita a nova para abrir.';renderLogin();return;
+  }else{
+   loginError='Conferindo…';renderLogin();
+   await rpc('omega_unlock',{p_pin:code});pin=code;
+  }
+  sessionStorage.setItem('omega_pin',pin);entered='';loginError='';lastActivity=Date.now();
+  opening=true;renderOpening();await load();opening=false;
+ }catch(e){
+  entered='';
+  if(mode==='change3'){const old=firstPin.split('|')[0];firstPin=old;mode='change2'}
+  if(mode==='setup'&&firstPin&&String(e.message).includes('não são iguais'))firstPin='';
+  loginError=String(e.message||'Não deu. Confere a senha.');
+  if(/senha errada/i.test(loginError))loginError='Senha errada. Confere e tenta de novo.';
+  if(/trancado/i.test(loginError))loginError='Muitas tentativas. Espera 5 minutos e tenta de novo.';
+  renderLogin();
+  const d=$('#pinDots');if(d)d.classList.add('shake');
+ }
+}
+function lock(){
+ pin='';sessionStorage.removeItem('omega_pin');mode='login';firstPin='';entered='';loginError='';loginOk='';form=null;confirmDel=null;failId=null;renderOverlay();renderLogin();
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
+setInterval(()=>{if(pin&&Date.now()-lastActivity>15*60*1000)lock()},30000);
+/* ---------- app shell ---------- */
+function renderApp(){
+ $('#root').innerHTML=`<div class="app" id="page"></div>
+ <nav>
+  <button class="${tab==='fluxo'?'on':''}" onclick="goTab('fluxo')"><span class="nic">Ω</span>Fluxo</button>
+  <button class="${tab==='regra'?'on':''}" onclick="goTab('regra')"><span class="nic">${ICON.shield}</span>Regras</button>
+  <button class="${tab==='referencia'?'on':''}" onclick="goTab('referencia')"><span class="nic">${ICON.mark}</span>Referências</button>
+ </nav>`;
+ renderPage();
+}
+function goTab(t){tab=t;openId=null;typeBarOpen=false;if(t!=='fluxo')searches[t]='';renderApp();scrollTo({top:0})}
+function renderPage(){
+ const p=$('#page');if(!p)return;
+ if(tab==='fluxo')p.innerHTML=fluxoPage();
+ else if(tab==='regra')p.innerHTML=listPage('regra');
+ else p.innerHTML=listPage('referencia');
+}
+function fluxoItems(){return items.filter(i=>i.category==='fluxo').sort((a,b)=>a.sort_order-b.sort_order||String(a.created_at).localeCompare(String(b.created_at)))}
+function fluxoPage(){
+ const all=fluxoItems(),active=all.filter(i=>i.active),off=all.filter(i=>!i.active);
+ const done=active.filter(i=>i.done_on===today()),failed=active.filter(i=>i.failed_on===today());
+ const cur=active.find(i=>i.done_on!==today());
+ const lastDone=[...done].sort((a,b)=>b.sort_order-a.sort_order)[0];
+ const pct=active.length?Math.round(done.length/active.length*100):0;
+ return `<div class="rise">
+  <div class="page-top"><span class="eyebrow">Ω Ômega</span><button class="btn btn-top" onclick="openForm('fluxo')">+ Nova etapa</button></div>
+  <h1 class="page-title">Fluxo de hoje</h1>
+  <div class="page-sub"><span class="date">${dateShort()}</span> · todo dia · ${done.length} de ${active.length} executadas${failed.length?`<span class="fail-badge">● ${failed.length} falhou</span>`:''}</div>
+  <div class="progress"><div style="width:${pct}%"></div></div>
+  <div class="legend"><span><i class="done"></i>executado</span><span><i class="failed"></i>falhou</span><span><i class="wait"></i>aguardando</span></div>
+  ${active.length?`<div class="timeline">${active.map((i,idx)=>fluxoRow(i,cur,lastDone,idx,active.length)).join('')}</div>`
+   :`<div class="empty"><div class="omega-grad">Ω</div><p>Nenhuma etapa ainda. Toca em Nova etapa para montar a sequência do dia.</p><button class="btn btn-small" onclick="openForm('fluxo')">+ Nova etapa</button></div>`}
+  ${active.length&&done.length===active.length?`<div class="done-card"><h3>Fluxo de hoje executado.</h3><p>Amanhã às 7h a sequência recomeça do zero. Vá e vença, José Neto.</p><button class="btn-outline-orange" onclick="resetFlow()">↩ Recomeçar o dia</button></div>`:''}
+  ${off.length?`<div class="section-label">Etapas desligadas</div>${off.map(i=>{const d=disp(i);return `<div class="off-card"><div class="grow"><div class="t">${esc(d.title)}</div><div class="s">${esc(i.time_label||'Sem horário')} · desligada</div></div><button class="chip" onclick="setActive('${i.id}',true)">Ligar</button><button class="chip" onclick="openForm('fluxo','${i.id}')" aria-label="Editar">${ICON.pencil}</button></div>`}).join('')}`:''}
+ </div>`;
+}
+function fluxoRow(i,cur,lastDone,idx,total){
+ const d=disp(i),done=i.done_on===today(),failed=i.failed_on===today(),isCur=cur&&cur.id===i.id,open=openId===i.id;
+ const dotCls=done?'dot big done':failed?'dot big failed':isCur?'dot big current':'dot';
+ const dotIn=done?'✓':failed?'×':'';
+ const state=failed?'Falhou — parou aqui, não passou para a próxima':done?'Executada hoje':isCur?'Etapa atual — só passa quando finalizar':'Aguardando a etapa da frente';
+ return `<div class="trow ${done?'done-line':''} ${open?'open':''}">
+  <button class="tline" onclick="toggleOpen('${i.id}')">
+   <span class="${dotCls}">${dotIn}</span>
+   <span class="col-label ${isCur?'current':''}">${esc(i.time_label||'—')}</span>
+   <span class="item-title ${done?'done':failed?'failed':isCur||open?'strong':''}">${esc(d.title)}</span>
+  </button>
+  ${open?`<div class="card ${failed?'failed':''}">
+   <div class="state-label ${failed?'red':isCur?'orange':''}">${state}</div>
+   ${d.source?`<span class="sync-badge">Sincronizada com ${d.source.category==='regra'?'a regra':'a referência'} — editou lá, muda aqui</span>`:''}
+   ${safeLink(d.link)?`<a class="link-box" href="${esc(safeLink(d.link))}" target="_blank" rel="noopener">Abrir link ↗<br>${esc(d.link)}</a>`:''}
+   ${failed&&i.fail_reason?`<div class="fail-reason">${esc(i.fail_reason)}</div>`:''}
+   <div class="body-text ${d.body?'':'empty'}">${esc(d.body||'Sem texto ainda. Toca em Editar para escrever o que fazer nesta etapa.')}</div>
+   ${isCur&&!failed?`<div class="actions-main"><button class="action-big action-orange" onclick="completeStep('${i.id}')">✓ Finalizei</button><button class="action-big action-red" onclick="openFail('${i.id}')">× Não deu</button></div>`:''}
+   ${failed?`<div class="actions-main single"><button class="action-big action-orange" onclick="retryStep('${i.id}')">↩ Tentar de novo</button></div>`:''}
+   <div class="actions-small">
+    ${lastDone&&lastDone.id===i.id?`<button class="chip" onclick="undoStep('${i.id}')">↩ Desfazer</button>`:''}
+    <button class="chip" onclick="openForm('fluxo','${i.id}')">${ICON.pencil} Editar</button>
+    <button class="chip" ${idx===0?'disabled':''} onclick="moveItem('${i.id}',-1)" aria-label="Subir">↑</button>
+    <button class="chip" ${idx===total-1?'disabled':''} onclick="moveItem('${i.id}',1)" aria-label="Descer">↓</button>
+    <button class="chip" onclick="setActive('${i.id}',false)">Desligar</button>
+    <button class="chip danger" onclick="askDelete('${i.id}')" aria-label="Excluir">${ICON.trash}</button>
+   </div>
+  </div>`:''}
+ </div>`;
+}
+function sortedList(cat){
+ return items.filter(i=>i.category===cat).sort((a,b)=>
+  (b.active-a.active)||((b.pinned?1:0)-(a.pinned?1:0))||a.sort_order-b.sort_order||disp(a).title.localeCompare(disp(b).title,'pt-BR'));
+}
+function listPage(cat){
+ const isRef=cat==='referencia';
+ const all=sortedList(cat),ligadas=all.filter(i=>i.active).length;
+ const types=['Todas','Vídeo','Áudio','Música','Foto','Letra','Site','Perfil','Outro'];
+ const counts=t=>all.filter(i=>i.active&&(t==='Todas'||i.ref_type===t)).length;
+ return `<div class="rise">
+  <div class="page-top"><span class="eyebrow">Ω Ômega</span></div>
+  <h1 class="page-title">${isRef?'Referências':'Regras'}</h1>
+  <div class="page-sub">${ligadas} ligadas · clicou no título, abre inteira</div>
+  ${isRef?`<div class="toolbar">
+    <div class="type-wrap">
+     <button class="type-bar ${typeBarOpen?'open':''}" onclick="typeBarOpen=!typeBarOpen;renderPage()"><span class="lab">Tipo</span><span>·</span><span class="val">${esc(refType)} · ${counts(refType)}</span><span class="chev">⌄</span></button>
+     ${typeBarOpen?`<div class="type-menu">${types.map(t=>`<button class="type-opt ${refType===t?'sel':''}" onclick="refType='${t}';typeBarOpen=false;openId=null;renderPage()"><span>${t}</span>${refType===t?'<span>✓</span>':''}<span class="count">${counts(t)}</span></button>`).join('')}</div>`:''}
+    </div>
+    <button class="btn btn-small" onclick="openForm('referencia')">+ Nova</button>
+   </div>
+   <div class="search-row"><div class="search">${ICON.search}<input value="${esc(searches.referencia)}" placeholder="Buscar em referências…" oninput="searches.referencia=this.value;updateList()"></div></div>`
+  :`<div class="toolbar">
+    <div class="search">${ICON.search}<input value="${esc(searches.regra)}" placeholder="Buscar em regras…" oninput="searches.regra=this.value;updateList()"></div>
+    <button class="btn btn-small" onclick="openForm('regra')">+ Nova</button>
+   </div>`}
+  <div id="listBox">${listHtml(cat)}</div>
+ </div>`;
+}
+function filteredList(cat){
+ const q=norm(searches[cat]);
+ return sortedList(cat).filter(i=>{
+  const d=disp(i);
+  if(cat==='referencia'&&refType!=='Todas'&&i.ref_type!==refType)return false;
+  if(!q)return true;
+  return norm(d.title+' '+d.body+' '+(i.ref_type||'')+' '+(d.link||'')).includes(q);
+ });
+}
+function listHtml(cat){
+ const list=filteredList(cat),isRef=cat==='referencia';
+ if(!list.length){
+  const searching=searches[cat]||(isRef&&refType!=='Todas');
+  return `<div class="empty"><div class="omega-grad">Ω</div><p>${searching?'Nada encontrado aqui. Limpa a busca ou troca o tipo.':isRef?'Nenhuma referência ainda. Guarda aqui o vídeo, a foto, o áudio ou o site que serve de modelo.':'Nenhuma regra ainda. Guarda aqui o que a Muse tem que analisar antes de executar.'}</p>${searching?'':`<button class="btn btn-small" onclick="openForm('${cat}')">${isRef?'Adicionar nova referência':'Adicionar nova regra'}</button>`}</div>`;
+ }
+ return `<div class="timeline">${list.map(i=>listRow(i,cat)).join('')}</div>`;
+}
+function updateList(){const b=$('#listBox');if(b)b.innerHTML=listHtml(tab)}
+function listRow(i,cat){
+ const d=disp(i),open=openId===i.id,isRef=cat==='referencia';
+ const chars=(d.body||'').length;
+ return `<div class="trow ${open?'open':''} ${i.active?'':'off'}">
+  <button class="tline" onclick="toggleOpen('${i.id}')">
+   <span class="tick"></span>
+   ${isRef?`<span class="col-label ref ${open?'current':''}">${esc(i.ref_type||'Outro')}</span>`:''}
+   <span class="item-title ${open?'strong':''}">${esc(d.title)}</span>
+   ${i.pinned?`<span class="pin-mark">${ICON.pin}</span>`:''}
+   ${i.active?'':'<span class="off-badge">DESLIGADA</span>'}
+  </button>
+  ${open?`<div class="card">
+   ${isRef?`<div class="state-label orange">Referência de ${esc(i.ref_type||'Outro')}</div>`:''}
+   ${safeLink(d.link)?`<a class="link-box" href="${esc(safeLink(d.link))}" target="_blank" rel="noopener">Abrir link ↗<br>${esc(d.link)}</a>`:''}
+   <div class="body-text ${d.body?'':'empty'}">${esc(d.body||'Sem texto ainda. Toca em Editar para escrever tudo explicadinho.')}</div>
+   <div class="item-foot">${isRef?'referência':'regra'} · ${chars} caracteres · umas ${pages(chars)} páginas</div>
+   <div class="actions-main">
+    <button class="action-big action-orange" onclick="openForm('${cat}','${i.id}')">${ICON.pencil} Editar</button>
+    <button class="action-big action-outline-red" onclick="askDelete('${i.id}')">${ICON.trash} Excluir</button>
+   </div>
+   <div class="actions-small">
+    <button class="chip" onclick="copyItem('${i.id}')">Copiar</button>
+    <button class="chip" onclick="setPinned('${i.id}',${i.pinned?'false':'true'})">${i.pinned?'Desafixar':'Fixar'}</button>
+    <button class="chip" onclick="setActive('${i.id}',${i.active?'false':'true'})">${i.active?'Desligar':'Ligar'}</button>
+   </div>
+  </div>`:''}
+ </div>`;
+}
+function toggleOpen(id){openId=openId===id?null:id;renderPage()}
+/* ---------- actions ---------- */
+async function act(fn,args,msg){
+ try{await rpc(fn,args);await load();if(msg)toast(msg);return true}
+ catch(e){toast(patchHint(e));return false}
+}
+const completeStep=id=>act('omega_complete',{p_pin:pin,p_id:id},'Etapa finalizada. Liberou a próxima.');
+const retryStep=id=>act('omega_retry',{p_pin:pin,p_id:id},'Voltou para a etapa. Tenta de novo.');
+const undoStep=id=>act('omega_undo_flow',{p_pin:pin,p_id:id},'Desfeito. A etapa voltou a ficar atual.');
+const resetFlow=()=>act('omega_reset_flow',{p_pin:pin},'Dia recomeçado do zero.');
+const moveItem=(id,dir)=>act('omega_move',{p_pin:pin,p_id:id,p_dir:dir},dir<0?'Etapa subiu na sequência.':'Etapa desceu na sequência.');
+const setPinned=(id,v)=>act('omega_set_pinned',{p_pin:pin,p_id:id,p_pinned:v},v?'Fixado no topo.':'Desafixado.');
+const setActive=(id,v)=>act('omega_set_active',{p_pin:pin,p_id:id,p_active:v},v?'Ligado de novo.':'Desligado, sem apagar.');
+function askDelete(id){confirmDel=id;renderOverlay()}
+function openFail(id){failId=id;renderOverlay()}
+async function doDelete(){
+ const id=confirmDel;confirmDel=null;renderOverlay();
+ if(await act('omega_delete',{p_pin:pin,p_id:id},'Apagado de vez.'))openId=null;
+}
+async function doFail(){
+ const reason=($('#failReason')||{}).value||'';const id=failId;failId=null;renderOverlay();
+ await act('omega_fail',{p_pin:pin,p_id:id,p_reason:reason},'Marcada de vermelho. Parou nela.');
+}
+async function copyItem(id){
+ const i=items.find(x=>x.id===id);if(!i)return;const d=disp(i);
+ const text=d.title+'\n\n'+(d.body||'')+(d.link?'\n\n'+d.link:'');
+ try{await navigator.clipboard.writeText(text)}
+ catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+ toast('Copiado, com o texto inteiro.');
+}
+/* ---------- form sheet ---------- */
+function openForm(cat,id){
+ const i=id?items.find(x=>x.id===id):null;const d=i?disp(i):null;
+ form={cat,id:id||'',title:d?d.title:'',body:d?d.body:'',time:i?(i.time_label||''):'',refType:i?(i.ref_type||'Vídeo'):'Vídeo',link:d?(d.link||''):'' ,
+  sourceMode:'zero',sourceId:'',sourceSearch:'',unlinked:false,synced:!!(i&&i.source_id),error:''};
+ renderOverlay();
+}
+function closeForm(){form=null;renderOverlay()}
+function readForm(){
+ if(!form)return;
+ const g=id=>{const e=$(id);return e?e.value:null};
+ if(g('#f_title')!==null)form.title=g('#f_title');
+ if(g('#f_body')!==null)form.body=g('#f_body');
+ if(g('#f_time')!==null)form.time=g('#f_time');
+ if(g('#f_link')!==null)form.link=g('#f_link');
+ if(g('#f_type')!==null)form.refType=g('#f_type');
+}
+function formSet(patch){readForm();Object.assign(form,patch);renderOverlay()}
+function sourceCandidates(){
+ const cat=form.sourceMode;if(cat==='zero')return[];
+ const q=norm(form.sourceSearch);
+ return sortedList(cat).filter(i=>i.active&&(!q||norm(disp(i).title+' '+disp(i).body).includes(q)));
+}
+function renderForm(){
+ const f=form,isNew=!f.id;
+ const names={fluxo:'etapa',regra:'regra',referencia:'referência'};
+ const title=isNew?'Nova '+names[f.cat]+(f.cat==='fluxo'?' do fluxo':''):'Editar '+names[f.cat];
+ const saveLabel=saving?'Guardando…':isNew?'Guardar '+names[f.cat]:'Salvar edição';
+ const sel=f.sourceId?items.find(x=>x.id===f.sourceId):null;
+ const selD=sel?disp(sel):null;
+ const editItem=f.id?items.find(x=>x.id===f.id):null;
+ const editD=editItem?disp(editItem):null;
+ let inner='';
+ if(f.cat==='fluxo'&&isNew){
+  inner+=`<p class="form-sub">Entra no fim da sequência, todo dia. Puxa de uma regra ou referência, ou cria do zero.</p>
+  <div class="segment">
+   <button class="${f.sourceMode==='zero'?'on':''}" onclick="formSet({sourceMode:'zero',sourceId:''})">Do zero</button>
+   <button class="${f.sourceMode==='regra'?'on':''}" onclick="formSet({sourceMode:'regra',sourceId:'',sourceSearch:''})">De Regras</button>
+   <button class="${f.sourceMode==='referencia'?'on':''}" onclick="formSet({sourceMode:'referencia',sourceId:'',sourceSearch:''})">De Referências</button>
+  </div>`;
+  if(f.sourceMode!=='zero'){
+   const cands=sourceCandidates();
+   inner+=`<div class="search"><span>${ICON.search}</span><input value="${esc(f.sourceSearch)}" placeholder="Buscar nas ${f.sourceMode==='regra'?'regras':'referências'}…" oninput="form.sourceSearch=this.value;renderOverlay();const e=document.querySelector('.sheet .search input');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>
+   <div class="source-list">${cands.length?cands.map(i=>{const d=disp(i);return `<button class="source-opt ${f.sourceId===i.id?'sel':''}" onclick="formSet({sourceId:'${i.id}'})">${f.sourceMode==='referencia'?`<span class="tp">${esc(i.ref_type||'Outro')}</span>`:''}<span>${esc(d.title)}</span>${f.sourceId===i.id?'<span style="margin-left:auto">✓</span>':''}</button>`}).join(''):'<div class="notice-beige" style="margin:4px">Nada encontrado aqui.</div>'}</div>`;
+   if(selD)inner+=`<div class="preview"><div class="pl">Sincronizada com ${f.sourceMode==='regra'?'a regra':'a referência'} — editou lá, muda aqui</div><div class="pt">${esc(selD.title)}</div><div class="pb">${esc(selD.body||'Sem texto ainda.')}</div>${safeLink(selD.link)?`<div style="margin-top:8px;font-weight:800;color:#b84a00;overflow-wrap:anywhere">${esc(selD.link)}</div>`:''}</div>`;
+  }
+ }
+ if(f.cat==='fluxo'&&!isNew&&f.synced&&!f.unlinked&&editD){
+  inner+=`<div class="preview"><div class="pl">Sincronizada com ${editD.source&&editD.source.category==='regra'?'a regra':'a referência'} — editou lá, muda aqui</div><div class="pt">${esc(editD.title)}</div><div class="pb">${esc(editD.body||'Sem texto ainda.')}</div></div>
+  <button class="btn-white" onclick="formSet({unlinked:true,title:${JSON.stringify(editD.title)},body:${JSON.stringify(editD.body||'')}})">Desvincular e editar aqui</button>`;
+ }
+ if(f.cat==='fluxo'&&!isNew&&f.synced&&f.unlinked){
+  inner+=`<div class="notice-beige">Desvinculada: ao salvar, esta etapa passa a ter título e texto próprios e não acompanha mais a origem.</div>`;
+ }
+ const showTitleBody=!(f.cat==='fluxo'&&isNew&&f.sourceMode!=='zero')&&!(f.cat==='fluxo'&&!isNew&&f.synced&&!f.unlinked);
+ if(f.cat==='referencia'){
+  inner+=`<div class="field"><label>Tipo</label><select id="f_type" onchange="form.refType=this.value">${['Vídeo','Áudio','Música','Foto','Letra','Site','Perfil','Outro'].map(t=>`<option ${f.refType===t?'selected':''}>${t}</option>`).join('')}</select></div>`;
+ }
+ if(showTitleBody){
+  inner+=`<div class="field"><label>Título</label><input id="f_title" value="${esc(f.title)}" placeholder="${f.cat==='regra'?'Nome da regra':f.cat==='referencia'?'Nome da referência':'Nome da etapa'}"></div>`;
+ }
+ if(f.cat==='fluxo'){
+  inner+=`<div class="field"><label>Horário</label><input id="f_time" value="${esc(f.time)}" placeholder="07:10, Manhã, Noite"></div>`;
+ }
+ if(showTitleBody){
+  const label=f.cat==='regra'?'Texto da regra':'Texto completo';
+  const ph=f.cat==='regra'?'Escreve a regra inteira aqui. Cabe texto enorme, umas 30 páginas num item só.':f.cat==='referencia'?'Explica a referência inteira: o que olhar, o que copiar do formato e o que não copiar.':'Escreve o que tem que ser feito nesta etapa, explicadinho.';
+  inner+=`<div class="field"><label><span>${label}</span><span class="count" id="bodyCount">${f.body.length} caracteres · umas ${pages(f.body.length)} páginas</span></label>
+  <textarea id="f_body" placeholder="${ph}" oninput="form.body=this.value;document.querySelector('#bodyCount').textContent=this.value.length+' caracteres · umas '+Math.max(1,Math.ceil(this.value.length/2000))+' páginas'">${esc(f.body)}</textarea></div>`;
+ }
+ if(f.cat==='referencia'){
+  inner+=`<div class="field"><label>Link da referência</label><input id="f_link" value="${esc(f.link)}" placeholder="https://…" inputmode="url"></div>`;
+ }
+ return `<div class="overlay" onclick="if(event.target===this)closeForm()"><div class="sheet">
+  <div class="sheet-top"><span class="omega-grad">Ω</span><h2>${esc(title)}</h2><button class="close-x" onclick="closeForm()" aria-label="Fechar">×</button></div>
+  ${inner}
+  <p class="form-error">${esc(f.error||'')}</p>
+  <div class="sheet-actions"><button class="btn-back" onclick="closeForm()">Voltar</button><button class="btn-save" ${saving?'disabled':''} onclick="saveForm()">${saveLabel}</button></div>
+ </div></div>`;
+}
+async function saveForm(){
+ readForm();const f=form;f.error='';
+ const fromSource=f.cat==='fluxo'&&!f.id&&f.sourceMode!=='zero';
+ if(fromSource&&!f.sourceId){f.error='Escolhe uma regra ou referência para puxar.';renderOverlay();return}
+ if(!fromSource&&!(f.cat==='fluxo'&&f.id&&f.synced&&!f.unlinked)&&!f.title.trim()){f.error='Escreve o título antes de guardar.';renderOverlay();return}
+ saving=true;renderOverlay();
+ try{
+  if(f.id&&f.synced&&f.unlinked)await rpc('omega_unlink',{p_pin:pin,p_id:f.id});
+  await rpc('omega_save',{p_pin:pin,p_id:f.id||null,p_category:f.cat,
+   p_title:fromSource?'':f.title.trim(),p_body:fromSource?'':f.body,
+   p_time:f.cat==='fluxo'?(f.time.trim()||null):null,
+   p_ref_type:f.cat==='referencia'?f.refType:null,
+   p_link:f.cat==='referencia'?(f.link.trim()||null):null,
+   p_source:fromSource?f.sourceId:null});
+  const msg=f.cat==='fluxo'?(f.id?'Etapa guardada no Ômega.':'Etapa nova no fim da sequência.'):f.cat==='regra'?'Regra guardada no Ômega.':'Referência guardada no Ômega.';
+  form=null;saving=false;renderOverlay();await load();toast(msg);
+ }catch(e){saving=false;f.error=patchHint(e);renderOverlay()}
+}
+/* ---------- overlay ---------- */
+function renderOverlay(){
+ const r=$('#overlay-root');
+ if(form){r.innerHTML=renderForm();return}
+ if(confirmDel){
+  const i=items.find(x=>x.id===confirmDel);const d=i?disp(i):{title:''};
+  r.innerHTML=`<div class="overlay center" onclick="if(event.target===this){confirmDel=null;renderOverlay()}"><div class="modal-card">
+   <h2>Apagar de vez?</h2><p>“${esc(d.title)}” sai do Ômega e não volta. Se for só pausar, usa Desligar.</p>
+   <div class="modal-actions"><button class="btn-back" onclick="confirmDel=null;renderOverlay()">Voltar</button><button class="action-big action-red" onclick="doDelete()">Apagar</button></div>
+  </div></div>`;return;
+ }
+ if(failId){
+  const i=items.find(x=>x.id===failId);const d=i?disp(i):{title:''};
+  r.innerHTML=`<div class="overlay center" onclick="if(event.target===this){failId=null;renderOverlay()}"><div class="modal-card">
+   <h2>Não deu?</h2><p>“${esc(d.title)}” fica vermelha e o fluxo para nela, sem passar para a próxima.</p>
+   <div class="field"><label>Motivo</label><textarea id="failReason" style="min-height:96px" placeholder="O que aconteceu?"></textarea></div>
+   <div class="modal-actions"><button class="btn-back" onclick="failId=null;renderOverlay()">Voltar</button><button class="action-big action-red" onclick="doFail()">Marcar vermelho</button></div>
+  </div></div>`;return;
+ }
+ r.innerHTML='';
+}
+/* ---------- init ---------- */
+async function init(){
+ opening=true;openError=false;renderOpening();
+ try{
+  const has=await rpc('omega_has_pin',{});
+  if(!has){mode='setup';firstPin='';entered='';opening=false;renderLogin();return}
+  mode='login';
+  if(pin){
+   try{await rpc('omega_unlock',{p_pin:pin});await load();opening=false;return}
+   catch(e){pin='';sessionStorage.removeItem('omega_pin')}
+  }
+  opening=false;renderLogin();
+ }catch(e){opening=false;openError=true;renderOpening()}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+init();
+</script>
+</body>
+</html>
