@@ -1,1 +1,1 @@
-window.OMEGA_CONFIG={supabaseUrl:"PREENCHER_URL_SUPABASE_OMEGA",supabaseKey:"PREENCHER_CHAVE_PUBLICA_OMEGA"};
+window.OMEGA_CONFIG={supabaseUrl:"https://gazhpsklczmsnxrasrfy.supabase.co",supabaseKey:"sb_publishable_eeAfXj3WyAoD5Cgmbgf7Sg_b1NJZMNk"};
