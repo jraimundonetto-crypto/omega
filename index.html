@@ -106,6 +106,10 @@ button{cursor:pointer}
 .body-text{font-size:15px;font-weight:500;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .body-text.empty{color:var(--muted)}
 .fail-reason{background:#fdecec;color:#a51f1f;border-radius:14px;padding:11px 12px;font-size:14px;font-weight:700;line-height:1.5;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ref-img{display:block;width:100%;max-height:520px;object-fit:contain;background:var(--surface2);border:1px solid var(--border);border-radius:16px;margin-bottom:12px}
+.img-box{background:var(--surface2);border:1.5px dashed #dccbb2;border-radius:16px;padding:14px;text-align:center}
+.img-box img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin-bottom:12px;background:#fff}
+.img-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .link-box{display:block;background:#fff1e3;color:#b84a00;border-radius:14px;padding:11px 12px;font-size:14px;font-weight:800;line-height:1.45;margin-bottom:12px;overflow-wrap:anywhere;text-decoration:none}
 .item-foot{color:var(--muted);font-size:12px;font-weight:600;margin-top:14px}
 .actions-main{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -227,7 +231,7 @@ function patchHint(e){const m=String(e&&e.message||e);return /omega_(set_pinned|
 function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'})}
 function dateShort(){return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'})}
 function srcOf(i){return i&&i.source_id?items.find(x=>x.id===i.source_id):null}
-function disp(i){const s=srcOf(i);return s?{...i,title:s.title,body:s.body,link:i.link||s.link,ref_type:i.ref_type||s.ref_type,source:s}:{...i,source:null}}
+function disp(i){const s=srcOf(i);return s?{...i,title:s.title,body:s.body,link:i.link||s.link,image_data:i.image_data||s.image_data,ref_type:i.ref_type||s.ref_type,source:s}:{...i,source:null}}
 function pages(n){return Math.max(1,Math.ceil(n/2000))}
 function safeLink(u){return /^https?:\/\//i.test(String(u||''))?String(u):''}
 async function load(){items=(await rpc('omega_list',{p_pin:pin})||[]).map(i=>({pinned:false,...i}));renderApp()}
@@ -258,13 +262,14 @@ function renderOpening(){
   ${openError?'<p class="login-sub">Confere a internet e tenta de novo.</p><div style="margin-top:22px"><button class="btn btn-top" onclick="init()">Tentar de novo</button></div>':''}
  </div></div>`;
 }
+function updatePinDots(){document.querySelectorAll('.pin-dot').forEach((d,n)=>d.classList.toggle('full',entered.length>n))}
 function startChange(){mode='change1';firstPin='';entered='';loginError='';loginOk='';renderLogin()}
 function cancelChange(){mode='login';firstPin='';entered='';loginError='';renderLogin()}
 async function press(n){
  loginOk='';
- if(n==='back'){entered=entered.slice(0,-1);renderLogin();return}
+ if(n==='back'){entered=entered.slice(0,-1);updatePinDots();return}
  if(entered.length>=6)return;
- entered+=n;renderLogin();
+ entered+=n;updatePinDots();
  if(entered.length!==6)return;
  const code=entered;
  try{
@@ -356,6 +361,7 @@ function fluxoRow(i,cur,lastDone,idx,total){
   ${open?`<div class="card ${failed?'failed':''}">
    <div class="state-label ${failed?'red':isCur?'orange':''}">${state}</div>
    ${d.source?`<span class="sync-badge">Sincronizada com ${d.source.category==='regra'?'a regra':'a referência'} — editou lá, muda aqui</span>`:''}
+   ${d.image_data?`<img class="ref-img" src="${esc(d.image_data)}" alt="Imagem-modelo da referência">`:''}
    ${safeLink(d.link)?`<a class="link-box" href="${esc(safeLink(d.link))}" target="_blank" rel="noopener">Abrir link ↗<br>${esc(d.link)}</a>`:''}
    ${failed&&i.fail_reason?`<div class="fail-reason">${esc(i.fail_reason)}</div>`:''}
    <div class="body-text ${d.body?'':'empty'}">${esc(d.body||'Sem texto ainda. Toca em Editar para escrever o que fazer nesta etapa.')}</div>
@@ -431,6 +437,7 @@ function listRow(i,cat){
   </button>
   ${open?`<div class="card">
    ${isRef?`<div class="state-label orange">Referência de ${esc(i.ref_type||'Outro')}</div>`:''}
+   ${d.image_data?`<img class="ref-img" src="${esc(d.image_data)}" alt="Imagem-modelo da referência">`:''}
    ${safeLink(d.link)?`<a class="link-box" href="${esc(safeLink(d.link))}" target="_blank" rel="noopener">Abrir link ↗<br>${esc(d.link)}</a>`:''}
    <div class="body-text ${d.body?'':'empty'}">${esc(d.body||'Sem texto ainda. Toca em Editar para escrever tudo explicadinho.')}</div>
    <div class="item-foot">${isRef?'referência':'regra'} · ${chars} caracteres · umas ${pages(chars)} páginas</div>
@@ -479,7 +486,7 @@ async function copyItem(id){
 /* ---------- form sheet ---------- */
 function openForm(cat,id){
  const i=id?items.find(x=>x.id===id):null;const d=i?disp(i):null;
- form={cat,id:id||'',title:d?d.title:'',body:d?d.body:'',time:i?(i.time_label||''):'',refType:i?(i.ref_type||'Vídeo'):'Vídeo',link:d?(d.link||''):'' ,
+ form={cat,id:id||'',title:d?d.title:'',body:d?d.body:'',time:i?(i.time_label||''):'',refType:i?(i.ref_type||'Vídeo'):'Vídeo',link:d?(d.link||''):'',image:d?(d.image_data||''):'' ,
   sourceMode:'zero',sourceId:'',sourceSearch:'',unlinked:false,synced:!!(i&&i.source_id),error:''};
  renderOverlay();
 }
@@ -548,6 +555,7 @@ function renderForm(){
  }
  if(f.cat==='referencia'){
   inner+=`<div class="field"><label>Link da referência</label><input id="f_link" value="${esc(f.link)}" placeholder="https://…" inputmode="url"></div>`;
+  inner+=`<div class="field"><label>Imagem-modelo</label><div class="img-box">${f.image?`<img src="${esc(f.image)}" alt="Imagem-modelo escolhida">`:'<p style="margin:4px 0 12px;color:var(--muted);font-weight:700">Nenhuma imagem ainda. Coloca aqui o modelo que a Muse tem que olhar antes de fazer.</p>'}<div class="img-actions"><label class="btn-white" style="display:inline-flex;align-items:center;cursor:pointer">${f.image?'Trocar imagem':'Colocar imagem'}<input type="file" accept="image/*" style="display:none" onchange="pickImage(this)"></label>${f.image?'<button type="button" class="btn-white" onclick="form.image=\'\';renderOverlay()">Tirar imagem</button>':''}</div></div></div>`;
  }
  return `<div class="overlay" onclick="if(event.target===this)closeForm()"><div class="sheet">
   <div class="sheet-top"><span class="omega-grad">Ω</span><h2>${esc(title)}</h2><button class="close-x" onclick="closeForm()" aria-label="Fechar">×</button></div>
@@ -555,6 +563,13 @@ function renderForm(){
   <p class="form-error">${esc(f.error||'')}</p>
   <div class="sheet-actions"><button class="btn-back" onclick="closeForm()">Voltar</button><button class="btn-save" ${saving?'disabled':''} onclick="saveForm()">${saveLabel}</button></div>
  </div></div>`;
+}
+function pickImage(input){
+ const file=input.files&&input.files[0];if(!file)return;readForm();
+ const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{const max=1080;const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);form.image=c.toDataURL('image/jpeg',.86);URL.revokeObjectURL(url);renderOverlay()};
+ img.onerror=()=>{form.error='Não consegui ler essa imagem. Tenta outra.';renderOverlay()};
+ img.src=url;
 }
 async function saveForm(){
  readForm();const f=form;f.error='';
@@ -568,7 +583,7 @@ async function saveForm(){
    p_title:fromSource?'':f.title.trim(),p_body:fromSource?'':f.body,
    p_time:f.cat==='fluxo'?(f.time.trim()||null):null,
    p_ref_type:f.cat==='referencia'?f.refType:null,
-   p_link:f.cat==='referencia'?(f.link.trim()||null):null,
+   p_link:f.cat==='referencia'?(f.link.trim()||null):null,p_image:f.cat==='referencia'?(f.image||null):null,
    p_source:fromSource?f.sourceId:null});
   const msg=f.cat==='fluxo'?(f.id?'Etapa guardada no Ômega.':'Etapa nova no fim da sequência.'):f.cat==='regra'?'Regra guardada no Ômega.':'Referência guardada no Ômega.';
   form=null;saving=false;renderOverlay();await load();toast(msg);
