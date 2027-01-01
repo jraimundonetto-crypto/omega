@@ -107,7 +107,7 @@ button{cursor:pointer}
 .body-text.empty{color:var(--muted)}
 .fail-reason{background:#fdecec;color:#a51f1f;border-radius:14px;padding:11px 12px;font-size:14px;font-weight:700;line-height:1.5;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ref-img{display:block;width:100%;max-height:520px;object-fit:contain;background:var(--surface2);border:1px solid var(--border);border-radius:16px;margin-bottom:12px}
-.img-box{background:var(--surface2);border:1.5px dashed #dccbb2;border-radius:16px;padding:14px;text-align:center}
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:10px}.ref-grid figure{position:relative;margin:0}.ref-grid img{width:100%;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--border);display:block;background:var(--surface2)}.ref-grid button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(28,23,18,.68);color:#fff;font-weight:800;line-height:1}.ref-count{font-size:12px;color:var(--muted);margin:0 0 10px;font-weight:700}.img-box .ref-grid img{height:92px;margin:0}.img-box{background:var(--surface2);border:1.5px dashed #dccbb2;border-radius:16px;padding:14px;text-align:center}
 .img-box img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin-bottom:12px;background:#fff}
 .img-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .link-box{display:block;background:#fff1e3;color:#b84a00;border-radius:14px;padding:11px 12px;font-size:14px;font-weight:800;line-height:1.45;margin-bottom:12px;overflow-wrap:anywhere;text-decoration:none}
@@ -361,7 +361,7 @@ function fluxoRow(i,cur,lastDone,idx,total){
   ${open?`<div class="card ${failed?'failed':''}">
    <div class="state-label ${failed?'red':isCur?'orange':''}">${state}</div>
    ${d.source?`<span class="sync-badge">Sincronizada com ${d.source.category==='regra'?'a regra':'a referência'} — editou lá, muda aqui</span>`:''}
-   ${d.image_data?`<img class="ref-img" src="${esc(d.image_data)}" alt="Imagem-modelo da referência">`:''}
+   ${refGrid(parseImages(d.image_data),false)}
    ${safeLink(d.link)?`<a class="link-box" href="${esc(safeLink(d.link))}" target="_blank" rel="noopener">Abrir link ↗<br>${esc(d.link)}</a>`:''}
    ${failed&&i.fail_reason?`<div class="fail-reason">${esc(i.fail_reason)}</div>`:''}
    <div class="body-text ${d.body?'':'empty'}">${esc(d.body||'Sem texto ainda. Toca em Editar para escrever o que fazer nesta etapa.')}</div>
@@ -437,7 +437,7 @@ function listRow(i,cat){
   </button>
   ${open?`<div class="card">
    ${isRef?`<div class="state-label orange">Referência de ${esc(i.ref_type||'Outro')}</div>`:''}
-   ${d.image_data?`<img class="ref-img" src="${esc(d.image_data)}" alt="Imagem-modelo da referência">`:''}
+   ${refGrid(parseImages(d.image_data),false)}
    ${safeLink(d.link)?`<a class="link-box" href="${esc(safeLink(d.link))}" target="_blank" rel="noopener">Abrir link ↗<br>${esc(d.link)}</a>`:''}
    <div class="body-text ${d.body?'':'empty'}">${esc(d.body||'Sem texto ainda. Toca em Editar para escrever tudo explicadinho.')}</div>
    <div class="item-foot">${isRef?'referência':'regra'} · ${chars} caracteres · umas ${pages(chars)} páginas</div>
@@ -487,7 +487,7 @@ async function copyItem(id){
 function openForm(cat,id){
  const i=id?items.find(x=>x.id===id):null;const d=i?disp(i):null;
  form={cat,id:id||'',title:d?d.title:'',body:d?d.body:'',time:i?(i.time_label||''):'',refType:i?(i.ref_type||'Vídeo'):'Vídeo',link:d?(d.link||''):'',image:d?(d.image_data||''):'' ,
-  sourceMode:'zero',sourceId:'',sourceSearch:'',unlinked:false,synced:!!(i&&i.source_id),error:''};
+  images:parseImages(d?d.image_data:''),sourceMode:'zero',sourceId:'',sourceSearch:'',unlinked:false,synced:!!(i&&i.source_id),error:''};
  renderOverlay();
 }
 function closeForm(){form=null;renderOverlay()}
@@ -555,7 +555,7 @@ function renderForm(){
  }
  if(f.cat==='referencia'){
   inner+=`<div class="field"><label>Link da referência</label><input id="f_link" value="${esc(f.link)}" placeholder="https://…" inputmode="url"></div>`;
-  inner+=`<div class="field"><label>Imagem-modelo</label><div class="img-box">${f.image?`<img src="${esc(f.image)}" alt="Imagem-modelo escolhida">`:'<p style="margin:4px 0 12px;color:var(--muted);font-weight:700">Nenhuma imagem ainda. Coloca aqui o modelo que a Muse tem que olhar antes de fazer.</p>'}<div class="img-actions"><label class="btn-white" style="display:inline-flex;align-items:center;cursor:pointer">${f.image?'Trocar imagem':'Colocar imagem'}<input type="file" accept="image/*" style="display:none" onchange="pickImage(this)"></label>${f.image?'<button type="button" class="btn-white" onclick="form.image=\'\';renderOverlay()">Tirar imagem</button>':''}</div></div></div>`;
+  inner+=`<div class="field"><label>Imagens-modelo (até 12 no mesmo lugar)</label><div class="img-box">${(f.images&&f.images.length)?refGrid(f.images,true)+'<p class="ref-count">'+f.images.length+' de '+MAX_REF+' imagens neste lugar. Podes acrescentar mais sem apagar as que já estão.</p>':'<p style="margin:4px 0 12px;color:var(--muted);font-weight:700">Nenhuma imagem ainda. Coloca aqui os modelos que a Muse tem que olhar antes de fazer — até 12 de uma vez, no mesmo lugar.</p>'}<div class="img-actions"><label class="btn-white" style="display:inline-flex;align-items:center;cursor:pointer">${(f.images&&f.images.length)?'Acrescentar imagens':'Colocar imagens'}<input type="file" accept="image/*" multiple style="display:none" onchange="pickImage(this)"></label>${f.image?'<button type="button" class="btn-white" onclick="form.image=\'\';form.images=[];renderOverlay()">Tirar todas</button>':''}</div></div></div>`;
  }
  return `<div class="overlay" onclick="if(event.target===this)closeForm()"><div class="sheet">
   <div class="sheet-top"><span class="omega-grad">Ω</span><h2>${esc(title)}</h2><button class="close-x" onclick="closeForm()" aria-label="Fechar">×</button></div>
@@ -565,11 +565,11 @@ function renderForm(){
  </div></div>`;
 }
 function pickImage(input){
- const file=input.files&&input.files[0];if(!file)return;readForm();
+ const files=Array.from(input.files||[]).filter(x=>!x.type||x.type.startsWith('image/'));if(!files.length)return;readForm();if(!form.images)form.images=parseImages(form.image);const room=MAX_REF-form.images.length;if(room<=0){form.error='Já são '+MAX_REF+' imagens de referência, o limite por lugar.';renderOverlay();return}let pending=Math.min(files.length,room);const done=()=>{pending--;if(pending<=0){form.image=packImages(form.images)||'';if(files.length>room)form.error='Entraram '+room+' imagens; o limite é '+MAX_REF+' por lugar.';renderOverlay()}};files.slice(0,room).forEach(file=>{
  const img=new Image();const url=URL.createObjectURL(file);
- img.onload=()=>{const max=1080;const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);form.image=c.toDataURL('image/jpeg',.86);URL.revokeObjectURL(url);renderOverlay()};
- img.onerror=()=>{form.error='Não consegui ler essa imagem. Tenta outra.';renderOverlay()};
- img.src=url;
+ img.onload=()=>{const max=900;const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);form.images.push(c.toDataURL('image/jpeg',.82));URL.revokeObjectURL(url);done()};
+ img.onerror=()=>{form.error='Não consegui ler uma das imagens. As outras entraram.';URL.revokeObjectURL(url);done()};
+ img.src=url;});
 }
 async function saveForm(){
  readForm();const f=form;f.error='';
@@ -583,14 +583,14 @@ async function saveForm(){
    p_title:fromSource?'':f.title.trim(),p_body:fromSource?'':f.body,
    p_time:f.cat==='fluxo'?(f.time.trim()||null):null,
    p_ref_type:f.cat==='referencia'?f.refType:null,
-   p_link:f.cat==='referencia'?(f.link.trim()||null):null,p_image:f.cat==='referencia'?(f.image||null):null,
+   p_link:f.cat==='referencia'?(f.link.trim()||null):null,p_image:f.cat==='referencia'?(packImages(f.images&&f.images.length?f.images:parseImages(f.image))):null,
    p_source:fromSource?f.sourceId:null});
   const msg=f.cat==='fluxo'?(f.id?'Etapa guardada no Ômega.':'Etapa nova no fim da sequência.'):f.cat==='regra'?'Regra guardada no Ômega.':'Referência guardada no Ômega.';
   form=null;saving=false;renderOverlay();await load();toast(msg);
  }catch(e){saving=false;f.error=patchHint(e);renderOverlay()}
 }
 /* ---------- overlay ---------- */
-function renderOverlay(){
+const MAX_REF=12; function parseImages(v){if(!v)return[];if(Array.isArray(v))return v.filter(Boolean).slice(0,MAX_REF);const s=String(v).trim();if(s[0]==='['){try{const a=JSON.parse(s);if(Array.isArray(a))return a.filter(x=>typeof x==='string'&&x).slice(0,MAX_REF)}catch(e){}}return s?[s]:[]} function packImages(a){const l=(a||[]).filter(Boolean).slice(0,MAX_REF);return !l.length?null:(l.length===1?l[0]:JSON.stringify(l))} function refGrid(list,editable){if(!list||!list.length)return'';if(list.length===1&&!editable)return '<img class="ref-img" src="'+list[0]+'" alt="Imagem de referência">';return '<div class="ref-grid">'+list.map((src,i)=>'<figure><img src="'+src+'" alt="Imagem de referência '+(i+1)+'">'+(editable?'<button type="button" aria-label="Remover imagem '+(i+1)+'" onclick="removeImage('+i+')">✕</button>':'')+'</figure>').join('')+'</div>'} function removeImage(i){readForm();if(!form.images)form.images=parseImages(form.image);form.images.splice(i,1);form.image=packImages(form.images)||'';renderOverlay()} function renderOverlay(){
  const r=$('#overlay-root');
  if(form){r.innerHTML=renderForm();return}
  if(confirmDel){
